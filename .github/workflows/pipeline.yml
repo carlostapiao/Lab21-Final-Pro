@@ -1,0 +1,26 @@
+name: 'Laboratorio 21 Pro Final'
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: TF
+        run: |
+          terraform init
+          terraform apply -auto-approve
+        working-directory: ./terraform
+      - name: Docker
+        run: |
+          az acr login --name acrcarlos69lm
+          docker buildx build --platform linux/amd64 -t acrcarlos69lm.azurecr.io/it-support-app:${{ github.run_id }} ./app --push
+      - name: K8s
+        run: |
+          az aks get-credentials --resource-group rg-k8s-lab --name aks-lab --overwrite-existing
+          sed -i 's|image:.*|image: acrcarlos69lm.azurecr.io/it-support-app:${{ github.run_id }}|g' k8s/deployment.yaml
+          kubectl apply -f k8s/

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>IT Support Carlos | Lab 21</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Soporte IT - Carlos</h1>
+        <div class="form-group">
+            <input id="titulo" placeholder="Título del problema">
+        </div>
+        <div class="form-group">
+            <textarea id="desc" placeholder="Describe el error aquí..."></textarea>
+        </div>
+        <button onclick="enviar()">Crear Ticket de Soporte</button>
+        
+        <div id="lista">
+            <!-- Los tickets aparecerán aquí -->
+        </div>
+    </div>
+
+    <script>
+        async function enviar() {
+            const t = document.getElementById('titulo').value;
+            const d = document.getElementById('desc').value;
+            if(!t || !d) return alert("Por favor llena todos los campos");
+
+            await fetch('/api/tickets', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({titulo: t, descripcion: d})
+            });
+            location.reload();
+        }
+    </script>
+</body>
+</html>
